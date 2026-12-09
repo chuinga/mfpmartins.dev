@@ -2,27 +2,28 @@
 
 ## Hosting Strategy
 
-This site is deployed on AWS. Preferred approach:
+This site is a static Next.js export (`output: 'export'`) hosted on AWS with S3 + CloudFront. There is no server runtime, so SSR, ISR and middleware are not available.
 
-1. **AWS Amplify Hosting** — simplest option for Next.js on AWS (supports SSR, ISR, and static)
-2. **Alternative**: S3 + CloudFront for static export if SSR is not needed
+- Private S3 bucket `mfpmartins-dev-website`, served through CloudFront with Origin Access Control
+- Infrastructure is managed with Terraform in `infra/` (applied by the pipeline) and `infra/bootstrap/` (applied manually: state bucket, lock table, GitHub OIDC deploy role)
+- See `DEPLOYMENT.md` for the full architecture, pipeline and rollback steps
 
 ## Infrastructure Considerations
 
-- Use a custom domain (mfpmartins.dev) with Route 53 or external DNS
-- Enable HTTPS via ACM (AWS Certificate Manager)
-- Configure CloudFront caching headers appropriately for static assets
-- Use environment variables for any secrets or API keys (never hardcode)
+- Custom domain mfpmartins.dev with external DNS (Porkbun)
+- HTTPS via ACM (certificate in us-east-1, used by CloudFront)
+- Security headers come from a CloudFront response headers policy; URL rewrites and the www redirect from a CloudFront function
+- No secrets in code. The pipeline authenticates to AWS with GitHub OIDC (no stored access keys)
 
 ## Build & Deploy
 
-- Build command: `npm run build`
-- Output should be optimized for production (next build handles this)
-- Consider CI/CD via GitHub Actions or Amplify's built-in pipeline
+- Build command: `npm run build` (outputs `out/`)
+- CI/CD is GitHub Actions (`.github/workflows/deploy.yml`): validate, scan, Terraform plan, apply (manual approval in the `production` environment), `aws s3 sync` and CloudFront invalidation
+- Changes reach `main` only through pull requests that pass the `Validate` and `Preflight SAST` checks
 
 ## Performance
 
 - Target Lighthouse scores of 90+ across all categories
-- Use next/image for automatic image optimization
+- Images are served unoptimized (static export); keep source images small
 - Leverage static generation where possible
 - Minimize client-side JavaScript bundle size

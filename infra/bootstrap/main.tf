@@ -2,7 +2,7 @@
 # Run this manually first: terraform init && terraform apply
 
 terraform {
-  required_version = ">= 1.5"
+  required_version = "~> 1.16"
 
   required_providers {
     aws = {

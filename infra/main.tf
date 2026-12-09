@@ -178,6 +178,11 @@ resource "aws_cloudfront_response_headers_policy" "security" {
       value    = "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
       override = true
     }
+    items {
+      header   = "Cross-Origin-Opener-Policy"
+      value    = "same-origin"
+      override = true
+    }
   }
 }
 

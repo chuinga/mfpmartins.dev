@@ -2,7 +2,7 @@
 # Run this manually first: terraform init && terraform apply
 
 terraform {
-  required_version = ">= 1.5"
+  required_version = "~> 1.16"
 
   required_providers {
     aws = {
@@ -82,4 +82,10 @@ output "state_bucket_name" {
 
 output "locks_table_name" {
   value = aws_dynamodb_table.terraform_locks.id
+}
+
+# Account-level IAM Access Analyzer (no cost): reports resources shared outside the account
+resource "aws_accessanalyzer_analyzer" "account" {
+  analyzer_name = "mfpmartins-account-analyzer"
+  type          = "ACCOUNT"
 }

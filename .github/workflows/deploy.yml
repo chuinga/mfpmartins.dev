@@ -13,7 +13,7 @@ permissions:
 env:
   AWS_REGION: eu-west-1
   AWS_ROLE_ARN: arn:aws:iam::058264503354:role/mfpmartins-dev-github-deploy
-  NODE_VERSION: '22'
+  NODE_VERSION: '24'
   TERRAFORM_VERSION: '1.7'
 
 jobs:

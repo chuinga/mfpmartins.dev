@@ -45,6 +45,8 @@ jobs:
         with:
           name: static-site
           path: out/
+          # out/.well-known/security.txt is a hidden path and is skipped by default
+          include-hidden-files: true
 
   # Step 2: Security scanning
   preflight-sast:
